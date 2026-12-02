@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using Ferrite;
 using Ferrite.Host;
@@ -36,6 +37,8 @@ namespace Oxide.Core.Ferrite
         /// Gets the version of this extension
         /// </summary>
         public override VersionNumber Version => AssemblyVersion;
+
+        public override IEnumerable<string> GetPreprocessorDirectives() => new[] { "FERRITE" };
 
         /// <summary>
         /// Initializes a new instance of the FerriteExtension class
