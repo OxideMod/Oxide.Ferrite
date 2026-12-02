@@ -56,6 +56,8 @@ namespace Oxide.Core.Ferrite
 
             Interface.Oxide.RegisterEngineClock(() => FerriteScript.RealtimeSinceStartup);
 
+            Interface.Oxide.RegisterJsonConverter(new FerriteMathConverter(), FerriteMathConverter.Types);
+
             FerriteScript.Create();
 
             EngineHost.Current.AddSystem(new FerriteSystem());

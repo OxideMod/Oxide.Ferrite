@@ -16,8 +16,16 @@
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Oxide.References" Version="2.0.3818-develop" />
     <PackageReference Include="Oxide.Core" Version="2.0.4161-develop" />
   </ItemGroup>
+  <Target Name="ChangeAliasesOfStrongNameAssemblies" BeforeTargets="FindReferenceAssembliesForReferences;ResolveReferences">
+    <ItemGroup>
+      <ReferencePath Condition="'%(FileName)' == 'Oxide.References'">
+        <Aliases>References</Aliases>
+      </ReferencePath>
+    </ItemGroup>
+  </Target>
   <PropertyGroup>
     <SteamAppId>258550</SteamAppId>
     <SteamBranch>new-engine</SteamBranch>
