@@ -17,7 +17,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Oxide.References" Version="2.0.3818-develop" />
-    <PackageReference Include="Oxide.Core" Version="2.0.4161-develop" />
+    <PackageReference Include="Oxide.Core" Version="2.0.4163-develop" />
   </ItemGroup>
   <Target Name="ChangeAliasesOfStrongNameAssemblies" BeforeTargets="FindReferenceAssembliesForReferences;ResolveReferences">
     <ItemGroup>
@@ -38,7 +38,7 @@
     <DepotDownloaderExe Condition="'$(DepotDownloaderOs)' == 'windows'">$(DepotDownloaderExe).exe</DepotDownloaderExe>
   </PropertyGroup>
   <ItemGroup>
-    <SteamFile Include="bin/Ferrite.Engine.dll;bin/Ferrite.Host.dll;bin/Ferrite.Engine.Math.dll" />
+    <SteamFile Include="bin/Ferrite.Engine.dll;bin/Ferrite.Host.dll;bin/Ferrite.Engine.Math.dll;bin/Ferrite.Mods.Fix.dll" />
     <Reference Include="@(SteamFile->'$(DependenciesDir)%(Identity)')" Private="false" />
   </ItemGroup>
   <Target Name="DownloadSteamFiles" BeforeTargets="ResolveAssemblyReferences">

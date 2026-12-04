@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Reflection;
+using System.Text;
 using Ferrite;
 using Ferrite.Host;
+using Ferrite.Mods;
 using Oxide.Core.Extensions;
 using Oxide.Core.Ferrite.Plugins;
 
@@ -39,6 +42,60 @@ namespace Oxide.Core.Ferrite
         public override VersionNumber Version => AssemblyVersion;
 
         public override IEnumerable<string> GetPreprocessorDirectives() => new[] { "FERRITE" };
+
+        internal override byte[] FixSource(string fileName, byte[] data, IEnumerable<string> symbols, IEnumerable<string> references)
+        {
+            string text = Encoding.UTF8.GetString(data);
+            string fixedText = FerriteSourceFixer.Fix(fileName, text, symbols, references, LogWarning);
+            if (fixedText == text)
+            {
+                return data;
+            }
+
+            return Encoding.UTF8.GetBytes(fixedText);
+        }
+
+        private static void LogWarning(string message) => Interface.Oxide.LogWarning(message);
+
+        internal override byte[] FixAssembly(string fileName, byte[] data, IEnumerable<string> references)
+        {
+            string name = Path.GetFileNameWithoutExtension(fileName);
+            AssemblyFixOptions options = new AssemblyFixOptions();
+            foreach (string reference in references)
+            {
+                if (File.Exists(reference) || Directory.Exists(reference))
+                {
+                    options.References.Add(reference);
+                }
+            }
+
+            AssemblyFixResult result = ModFix.FixAssembly(data, options);
+            if (result.Refused)
+            {
+                Interface.Oxide.LogError($"{name} was not loaded because it uses what this server does not have: {string.Join("; ", result.Missing)}");
+                return null;
+            }
+
+            if (result.Changed)
+            {
+                List<string> kinds = new List<string>();
+                foreach (KeyValuePair<string, int> pair in result.Fixed)
+                {
+                    kinds.Add($"{pair.Key} x{pair.Value}");
+                }
+
+                string message = $"{name} was built for Unity and only loads because of the Ferrite compatibility fixer ({string.Join(", ", kinds)}). Update it to make it natively compatible with Ferrite";
+                if (result.Warnings.Count > 0)
+                {
+                    message += $" It may still look up Unity types by name: {string.Join("; ", result.Warnings)}";
+                }
+
+                Interface.Oxide.LogWarning(message);
+                return result.Assembly;
+            }
+
+            return data;
+        }
 
         /// <summary>
         /// Initializes a new instance of the FerriteExtension class
